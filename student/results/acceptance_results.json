@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "backend": "sqlite",
+  "checks": {
+    "replay": {
+      "checkpoint_skip": true,
+      "redelivery_retained_in_bronze": true,
+      "unique_readings": 3,
+      "dependent_indicators_unchanged": true
+    },
+    "invalid": {
+      "reason": "negative_kwh",
+      "coverage_and_consumption_unchanged": true
+    },
+    "correction": {
+      "before_kwh": 22.0,
+      "after_kwh": 26.0,
+      "current_revision": 3,
+      "unaffected_building_unchanged": true,
+      "old_value_did_not_return": true,
+      "conflict_rejected": true
+    },
+    "late_arrival": {
+      "original_local_date": "2026-06-01",
+      "total_kwh": 50.0,
+      "coverage_pct": 3.125,
+      "accepted_intervals": 3,
+      "expected_intervals": 96,
+      "spike_intervals": 1,
+      "arrival_day_status": "NO_READINGS"
+    },
+    "no_future_leakage": {
+      "prediction_at": "2026-06-01T06:00:00Z",
+      "historical_before": {
+        "meter_id": "TEST-A",
+        "prediction_at": "2026-06-01T06:00:00Z",
+        "last_known_kwh": 12.0,
+        "last_known_interval": "2026-06-01T05:15:00Z",
+        "avg_four_intervals_kwh": 11.0,
+        "window_readings": 2,
+        "window_incomplete": true,
+        "operating_hours": true
+      },
+      "historical_after": {
+        "meter_id": "TEST-A",
+        "prediction_at": "2026-06-01T06:00:00Z",
+        "last_known_kwh": 12.0,
+        "last_known_interval": "2026-06-01T05:15:00Z",
+        "avg_four_intervals_kwh": 11.0,
+        "window_readings": 2,
+        "window_incomplete": true,
+        "operating_hours": true
+      }
+    },
+    "resume": {
+      "reopened_after_completed_batches": 3,
+      "final_tables_match_full_run": true,
+      "compared_tables": [
+        "gold",
+        "current",
+        "revision",
+        "bronze",
+        "quarantine",
+        "batch"
+      ]
+    }
+  },
+  "four_interval_reference": {
+    "total_kwh": 50.0,
+    "accepted": 3,
+    "expected": 4,
+    "coverage_pct": 75.0,
+    "spikes": 1,
+    "invalid_kwh_quarantined": 1
+  }
+}

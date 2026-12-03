@@ -1,0 +1,4 @@
+meter_id,prediction_at,last_known_kwh,last_known_interval,avg_four_intervals_kwh,window_readings,window_incomplete,operating_hours
+M-ADM,2026-06-02T10:15:00Z,17.69,2026-06-02T08:45:00Z,,0,True,True
+M-LAB,2026-06-02T10:15:00Z,16.19,2026-06-02T08:45:00Z,,0,True,True
+M-LIB,2026-06-02T10:15:00Z,15.34,2026-06-02T08:45:00Z,,0,True,True

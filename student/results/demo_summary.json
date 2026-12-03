@@ -1,0 +1,11 @@
+{
+  "backend": "sqlite",
+  "python": "3.12.16",
+  "spark_version": null,
+  "batches": 15,
+  "receipts": 1913,
+  "valid_intervals": 1908,
+  "daily_rows": 21,
+  "features": 3,
+  "rejected": 3
+}

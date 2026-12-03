@@ -1,0 +1,32 @@
+[
+  {
+    "batch_id": "01-adjustments",
+    "line_number": 3,
+    "receipt_id": "[\"01-adjustments\",3]",
+    "event_source": "batches/01-adjustments.jsonl",
+    "raw": "{\"event_id\":\"conflict-lib\",\"meter_id\":\"M-LIB\",\"interval_start\":\"2026-06-01T07:00:00Z\",\"received_at\":\"2026-06-02T09:06:00Z\",\"kwh\":29,\"revision\":2}\n",
+    "available_at": "2026-06-02T09:07:00Z",
+    "received_at": "2026-06-02T09:06:00Z",
+    "rejection_reason": "revision_conflict"
+  },
+  {
+    "batch_id": "01-adjustments",
+    "line_number": 5,
+    "receipt_id": "[\"01-adjustments\",5]",
+    "event_source": "batches/01-adjustments.jsonl",
+    "raw": "{\"event_id\":\"bad-kwh\",\"meter_id\":\"M-ADM\",\"interval_start\":\"2026-06-02T08:15:00Z\",\"received_at\":\"2026-06-02T09:06:00Z\",\"kwh\":-4,\"revision\":2}\n",
+    "available_at": "2026-06-02T09:07:00Z",
+    "received_at": "2026-06-02T09:06:00Z",
+    "rejection_reason": "negative_kwh"
+  },
+  {
+    "batch_id": "01-adjustments",
+    "line_number": 6,
+    "receipt_id": "[\"01-adjustments\",6]",
+    "event_source": "batches/01-adjustments.jsonl",
+    "raw": "{\"event_id\":\"bad-meter\",\"meter_id\":\"M-UNKNOWN\",\"interval_start\":\"2026-06-02T08:15:00Z\",\"received_at\":\"2026-06-02T09:06:00Z\",\"kwh\":10,\"revision\":1}\n",
+    "available_at": "2026-06-02T09:07:00Z",
+    "received_at": "2026-06-02T09:06:00Z",
+    "rejection_reason": "unknown_meter"
+  }
+]
