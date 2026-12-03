@@ -5,9 +5,12 @@ from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .pipeline import Pipeline
-from .run import open_store
-from .source import START, STEP, json_file, midnight, stamp
+from energy.pipeline import Pipeline
+from energy.run import open_store
+from energy.source import START, STEP, json_file, midnight, stamp
+
+
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "acceptance"
 
 
 def verify(source, work, backend):
@@ -113,7 +116,7 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("outputs/acceptance_results.json"))
     args = parser.parse_args()
     with TemporaryDirectory(prefix="pulse-acceptance-") as temp:
-        report = verify(Path("data/acceptance"), Path(temp), args.backend)
+        report = verify(FIXTURE, Path(temp), args.backend)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     json_file(args.output, report)
     print(json.dumps(report, indent=2))

@@ -1,62 +1,100 @@
-# Campus Energy Pulse · نبض الحرم
+# Campus Energy Pulse | نبض الحرم
 
-**Feras Nasser Alnasser** · Modern Data Engineering for AI Systems (SDA-DSC-214)
+A PySpark and Delta Lake pipeline for tracking electricity use and coverage across a fictional campus. It processes meter readings, applies revisions, and prepares time-aware features for next-hour forecasting.
 
-Campus Energy Pulse tracks simulated 15-minute electricity consumption. It keeps the raw feed, rejects invalid readings, applies approved revisions, and reports meter coverage alongside consumption. The feature table reconstructs what the pipeline knew at prediction time.
+**Feras Nasser Alnasser** · SDAIA Academy · Modern Data Engineering for AI Systems
 
-[Combined Colab notebook](Campus_Energy_Pulse.ipynb) · [Project write-up and lab evidence](student/PROJECT_README.md) · [Acceptance results](student/results/acceptance_results.json)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/FerasNasser1/campus-energy-pulse/blob/main/Campus_Energy_Pulse.ipynb)
+
+[Executed notebook](Campus_Energy_Pulse.ipynb) · [Run instructions](#run-the-project) · [Delta acceptance results](evidence/acceptance.json) · [الشرح بالعربي](LEARNING_AR.md)
+
+![Daily energy and meter coverage across the three simulated campus buildings](evidence/daily_coverage.png)
+
+Administration has a gap on June 3 because it received zero readings. Science recorded zero kWh that day with all 96 intervals present. On June 4, Library's total covers 84 of 96 intervals. [Daily report](evidence/building_energy_daily.csv)
+
+## Project overview
+
+Facilities teams need to distinguish genuine consumption spikes from duplicate readings, corrected values, and missing intervals. The demonstration uses three synthetic buildings, one meter per building, seven days, and 15-minute readings. It received 1,913 messages across 15 batches and retained 1,908 unique readings. [Batch reports](evidence/batch_reports.csv) · [Run summary](evidence/demo_summary.json)
 
 ## Key results
 
-| Check | Observed result |
-|---|---|
-| Seven-day demonstration | 15 batches delivered 1,913 messages. Silver retained 1,908 unique intervals. |
-| Coverage | Library had 84 of 96 intervals on June 4. Administration had no readings on June 3, while Science recorded zero kWh with all 96 intervals present. |
-| Reference fixture | The four-interval example ends at 50 kWh, 75% coverage, and one spike. The same three accepted intervals give 3.125% coverage over a full 96-interval day. |
-| Recovery and cutoff | The resumed run matched the full run. Recomputing the historical feature after a correction and late reading returned the same row. |
+### Corrections and late readings
 
-The committed evidence was executed on Python 3.12.16 with the SQLite reference backend. The native Delta Lake backend is implemented and selected by default. The six acceptance cases also passed on PySpark 4.0.1 and Delta Lake 4.0.0 using Python 3.12 and Java 17. [Native Delta acceptance results](student/results/delta_acceptance_results.json)
+Library's reading at 10:00 Riyadh time on June 1 was corrected from 12 to 25 kWh. The new value exceeds Library's 20 kWh threshold. A late 24 kWh reading contributed to its original local day. [Gold-to-Bronze trace](evidence/trace.json) · [Quarantine](evidence/quarantine.json)
+
+### Features for forecasting
+
+The sample export has one row per meter at the prediction cutoff. Each row records the last known interval, the average and count across the previous four intervals, plus an operating-hours flag. Features use readings that had finished and become available by the cutoff. [Feature sample](evidence/energy_features.csv)
+
+### Acceptance tests
+
+| Case | Observed result |
+|---|---|
+| Replay | Reprocessing the batch added no unique readings and preserved the existing totals. |
+| Resume | Reopening after three batches produced the same six tables and historical features as a full run. |
+| Revision handling | The reference building rose from 22 to 26 kWh after a valid correction. Stale and conflicting values preserved the accepted 16 kWh reading. |
+| Late reading | The original day gained a third reading. The arrival day still had no readings. |
+| Invalid reading | The negative value was quarantined and excluded from energy and coverage. |
+| No future leakage | Recomputing the historical feature preserved its two readings and 11 kWh average after later data arrived. |
+
+The four-interval fixture ended at **50 kWh**, **75% window coverage**, and **one spike**. With all 96 daily slots as the denominator, the same three readings gave **3.125% daily coverage**. All six cases passed on PySpark 4.0.1 and Delta Lake 4.0.0 using Python 3.12 and Java 17. The saved notebook demonstration used the portable SQLite backend. [Native Delta results](evidence/acceptance.json) · [Portable results](evidence/acceptance_sqlite.json)
+
+## Technical pipeline
+
+```mermaid
+flowchart TD
+    A["Meter JSONL and reference CSVs"] --> B["Bronze receipts"]
+    B --> C["Silver validation and revision history"]
+    C --> D["Quarantine and batch reports"]
+    C --> E["Current readings"]
+    C --> F["Point-in-time features"]
+    E --> G["Daily building indicators"]
+```
+
+Batch checkpoints commit with the processed records. Energy totals use accepted readings, and coverage uses the 96 expected daily meter intervals. Times are stored in UTC and displayed using `Asia/Riyadh` for reporting and schedules. The project scope covers simulated data, batch processing, and feature preparation. [Design decisions](evidence/DECISIONS.md) · [Project notes](evidence/PROJECT_NOTES.md)
 
 ## Repository structure
 
-| Location | Contents |
+| Path | Contents |
 |---|---|
-| [Campus_Energy_Pulse.ipynb](Campus_Energy_Pulse.ipynb) | The complete five-stage notebook |
-| [Day 1](day01/) · [Day 2](day02/) · [Day 3](day03/) · [Day 4](day04/) · [Day 5](day05/) | Daily notebooks and guides |
-| [student/](student/) | Project write-up, decisions, lab notes, and evidence |
-| [data/acceptance/](data/acceptance/) | Independent small fixture with known results |
-| [src/pulse/](src/pulse/) | Generator, validation, incremental storage, products, and acceptance checks |
-| [docs/](docs/) · [environment/](environment/) | Field dictionary, architecture, and runtime details |
+| [Campus_Energy_Pulse.ipynb](Campus_Energy_Pulse.ipynb) | Combined notebook with the pipeline, acceptance cases, and chart |
+| [energy/](energy/) | Generator, batch pipeline, storage, products, and notebook entry points |
+| [tests/](tests/) | Acceptance runner and the independent reference fixture |
+| [evidence/](evidence/) | Reports, chart, trace, and verified test results |
+| [DATA_DICTIONARY.md](DATA_DICTIONARY.md) | Fields, keys, units, and counting rules |
+| [LEARNING_AR.md](LEARNING_AR.md) | Arabic walkthrough |
+| [requirements.txt](requirements.txt) | Pinned project dependencies |
 
-## Run from a fresh environment
+## Run the project
 
-Use Python 3.12 and Java 17 or 21 for the default Spark path. From the project root:
+### Run locally
+
+Use Python 3.12 and Java 17 or 21. From the repository root, install the pinned packages and run the demo and acceptance suite. The first Spark run downloads the Delta Lake JARs.
 
 ```bash
 python -m pip install -r requirements.txt
-PYTHONPATH=src python -m pulse.run
-PYTHONPATH=src python -m pulse.acceptance
+python -m energy.run
+python -m tests.acceptance
 ```
 
-Colab CPU users can open the combined notebook and extract this project ZIP into the runtime. If the project is under `/content/campus-energy-pulse`, add this cell before the setup cell:
+For the portable acceptance suite, run `python -m tests.acceptance --backend sqlite`. Run outputs go under `outputs/`.
+
+### Run in Colab
+
+Open the combined notebook. Add this setup cell above the notebook's first code cell and run it in a fresh CPU runtime with Java 17 or 21.
 
 ```python
+!git clone https://github.com/FerasNasser1/campus-energy-pulse.git /content/campus-energy-pulse
 import os
 os.environ["PULSE_PROJECT_DIR"] = "/content/campus-energy-pulse"
 ```
 
-Run top to bottom. The setup cell installs the pinned packages, and the first Spark launch fetches the Delta JARs from Maven Central. The five daily notebooks use the same project folder and checkpoint. For an independent rerun use a fresh folder or runtime. Outputs go to `outputs/` and are ignored by Git.
+Run the remaining cells in order. The notebook installs dependencies and uses Delta Lake by default.
 
-For a quick portable check with only Python:
+## Course credit
 
-```bash
-PYTHONPATH=src python -m pulse.acceptance --backend sqlite
-```
+*Campus Energy Pulse Student Guide* by Meaad Al-Marri · [Modern Data Engineering for AI Systems (SDA-DSC-214)](https://almiyead-rgb.github.io/masar-ai-data-engineering-ksu/) · [SDAIA Academy](https://github.com/SDAIAAcademy) · #SDAIAAcademy
 
-## Version and course credit
+The demonstration outputs and native acceptance evidence were originally recorded across commits [`70c741b`](https://github.com/FerasNasser1/campus-energy-pulse/commit/70c741bf4a91cb7efdf3488c000cc4f3832810fa) and [`0cf9d84`](https://github.com/FerasNasser1/campus-energy-pulse/commit/0cf9d848efb4429ce955d99d95d8571ecfcfb786). Repository organization follows [Abdulwahab Alnassar's Campus Energy Pulse project](https://github.com/Abdulwahab-Alnassar/campus-energy-pulse).
 
-The analysis and acceptance evidence came from implementation commit `70c741bf4a91cb7efdf3488c000cc4f3832810fa`. The later evidence commit packages the observed outputs and documentation.
-
-Based on *Campus Energy Pulse Student Guide* by Meaad Al-Marri, the optional challenge for [Modern Data Engineering for AI Systems](https://almiyead-rgb.github.io/masar-ai-data-engineering-ksu/). [SDAIA Academy](https://github.com/SDAIAAcademy) · #SDAIAAcademy
-
-Codex assisted with implementation, notebook assembly, documentation, and the recorded portable checks. Personal review and testing by the project owner can be recorded here before optional sharing.
+Codex assisted with implementation, notebook assembly, documentation, and verification.

@@ -1,13 +1,11 @@
-"""Assemble the main and daily notebooks and save portable execution evidence."""
+"""Assemble the main notebook and save portable execution evidence."""
 import base64
 import contextlib
 import io
-import json
 import os
-import sys
 from pathlib import Path
 
-from pulse.source import json_file
+from energy.source import json_file
 
 SETUP = '''import os
 import subprocess
@@ -15,15 +13,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(os.environ.get("PULSE_PROJECT_DIR", Path.cwd())).resolve()
-if not (ROOT / "src/pulse").is_dir():
+if not (ROOT / "energy").is_dir():
     raise FileNotFoundError("Set PULSE_PROJECT_DIR to the unpacked Campus Energy Pulse project folder.")
 BACKEND = os.environ.get("PULSE_BACKEND", "delta")
 if BACKEND not in {"delta", "sqlite"}:
     raise ValueError("Choose delta or sqlite for PULSE_BACKEND.")
-if BACKEND == "delta" and "pulse.notebook" not in sys.modules:
+if BACKEND == "delta" and "energy.notebook" not in sys.modules:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")], check=True)
-sys.path.insert(0, str(ROOT / "src"))
-from pulse.notebook import stage, show
+sys.path.insert(0, str(ROOT))
+from energy.notebook import stage, show
 OUTPUT = ROOT / "outputs" / f"notebook_{BACKEND}"
 print(f"Backend: {BACKEND} | workspace: {OUTPUT.relative_to(ROOT)}")
 '''
@@ -35,14 +33,14 @@ DAYS = [
     ("Publish and test", "Export the daily report and point-in-time features, trace a reading to Bronze, and run all acceptance cases on a separate fixture."),
 ]
 DAY_FIVE = '''from tempfile import TemporaryDirectory
-from pulse.acceptance import verify
-from pulse.run import run_demo
-from pulse.source import json_file
+from tests.acceptance import FIXTURE, verify
+from energy.run import run_demo
+from energy.source import json_file
 
 summary = run_demo(OUTPUT, BACKEND)
 show(summary)
 with TemporaryDirectory(prefix="pulse-acceptance-") as work:
-    results = verify(ROOT / "data/acceptance", Path(work), BACKEND)
+    results = verify(FIXTURE, Path(work), BACKEND)
 json_file(OUTPUT / "acceptance_results.json", results)
 show(results)
 '''
@@ -53,7 +51,7 @@ INTRO = """# Campus Energy Pulse · نبض الحرم
 
 Feras Nasser Alnasser · SDA-DSC-214 optional enrichment challenge
 
-Open the project directory before running this notebook. In Colab, upload and unpack the repository ZIP in Files, then add a setup cell setting `os.environ["PULSE_PROJECT_DIR"]` to the extracted folder. See README for CPU and Java requirements. Use a new runtime or a new project directory for an independent replay.
+Open the project directory before running this notebook. In Colab, follow the README setup cell to clone the repository and set `PULSE_PROJECT_DIR`. See README for CPU and Java requirements. Use a new runtime or a new project directory for an independent replay.
 
 The default is Delta Lake. The saved notebook outputs identify the SQLite backend used for the portable verification. Run the sections in sequence to generate fresh native evidence."""
 EXPLANATION = """The lower panel reports percentage coverage. A missing day produces a gap in the energy line. On June 3, Science records a measured zero with 96 accepted intervals. On June 4, the Library's total is partial because 12 intervals are absent."""
@@ -91,7 +89,7 @@ def main():
     setup = execute(SETUP, 1)
     cells.append(setup)
     for day, (title, description) in enumerate(DAYS, 1):
-        heading = markdown(f"## Day {day} · {title}\n\n{description}")
+        heading = markdown(f"## Stage {day} · {title}\n\n{description}")
         source = f"show(stage(OUTPUT, BACKEND, {day}))\n" if day < 5 else DAY_FIVE
         step = execute(source, day + 1)
         section = [heading, step]
@@ -100,13 +98,6 @@ def main():
             png = (scope["OUTPUT"] / "daily_energy.png").read_bytes()
             section.extend([code(CHART, 7, base64.b64encode(png).decode(), "png"), markdown(EXPLANATION)])
         cells.extend(section)
-        folder = Path(f"day{day:02d}")
-        folder.mkdir(exist_ok=True)
-        notebook(folder / "STUDENT.ipynb", [heading, setup] + section[1:])
-        (folder / "README.md").write_text(
-            f"# Day {day} · {title}\n\n{description}\n\n"
-            f"[Stage notebook](STUDENT.ipynb) · [Lab notes](../student/day{day:02d}/LAB_NOTES.md)\n"
-        )
     notebook(Path("Campus_Energy_Pulse.ipynb"), cells)
 
 
