@@ -49,13 +49,14 @@ def verify(source, work, backend):
         correction_report = p.process(correction)
         trace = p.trace("TEST-A", stamp(midnight(START) + timedelta(hours=8) + STEP))
         updated = trace["indicator"]
-        assert correction_report["corrected"] == 1 and trace["silver_reading"]["revision"] == 2
+        assert correction_report["corrected"] == 1 and trace["silver_reading"]["revision"] == 3
         assert updated["total_kwh"] == 26 and updated["accepted_intervals"] == 2
         assert [r for r in p.rows("gold") if r["building_id"] == "Control Hall"] == [
             r for r in gold_before if r["building_id"] == "Control Hall"
         ]
         gold_after_correction = p.rows("gold")
-        p.process(stale)
+        stale_report = p.process(stale)
+        assert stale_report["stale"] == 1
         assert p.rows("gold") == gold_after_correction
         assert p.trace("TEST-A", trace["silver_reading"]["interval_start"])["silver_reading"]["kwh"] == 16
         assert "revision_conflict" in [r["rejection_reason"] for r in p.rows("quarantine")]
@@ -65,7 +66,7 @@ def verify(source, work, backend):
                                      conflict_rejected=True)
 
         report = p.process(late)
-        assert report["late_readings"] == 1
+        assert report["late_readings"] == 1 and report["new"] == 1
         days = {r["local_date"]: r for r in p.rows("gold") if r["building_id"] == "Test Hall"}
         first, second = days[str(START)], days[str(START + timedelta(days=1))]
         assert (first["total_kwh"], first["accepted_intervals"], first["spike_intervals"]) == (50, 3, 1)
