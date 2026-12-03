@@ -15,7 +15,7 @@ Campus Energy Pulse tracks simulated 15-minute electricity consumption. It keeps
 | Reference fixture | The four-interval example ends at 50 kWh, 75% coverage, and one spike. The same three accepted intervals give 3.125% coverage over a full 96-interval day. |
 | Recovery and cutoff | The resumed run matched the full run. Recomputing the historical feature after a correction and late reading returned the same row. |
 
-The committed evidence was executed on Python 3.12.16 with the SQLite reference backend. The native Delta Lake backend is implemented and selected by default. Package downloads were blocked in the workspace used to generate this evidence, so the native path still needs an execution in a network-enabled Colab runtime.
+The committed evidence was executed on Python 3.12.16 with the SQLite reference backend. The native Delta Lake backend is implemented and selected by default. The six acceptance cases also passed on PySpark 4.0.1 and Delta Lake 4.0.0 using Python 3.12 and Java 17. [Native Delta acceptance results](student/results/delta_acceptance_results.json)
 
 ## Repository structure
 
