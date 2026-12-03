@@ -97,4 +97,6 @@ Run the remaining cells in order. The notebook installs dependencies and uses De
 
 *Campus Energy Pulse Student Guide* by Meaad Al-Marri · [Modern Data Engineering for AI Systems (SDA-DSC-214)](https://almiyead-rgb.github.io/masar-ai-data-engineering-ksu/) · [SDAIA Academy](https://github.com/SDAIAAcademy) · #SDAIAAcademy
 
+project by Feras Nasser Alnasser
+
 Codex assisted with implementation, notebook assembly, documentation, and verification.
