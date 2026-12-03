@@ -95,6 +95,5 @@ Run the remaining cells in order. The notebook installs dependencies and uses De
 
 *Campus Energy Pulse Student Guide* by Meaad Al-Marri · [Modern Data Engineering for AI Systems (SDA-DSC-214)](https://almiyead-rgb.github.io/masar-ai-data-engineering-ksu/) · [SDAIA Academy](https://github.com/SDAIAAcademy) · #SDAIAAcademy
 
-The demonstration outputs and native acceptance evidence were originally recorded across commits [`70c741b`](https://github.com/FerasNasser1/campus-energy-pulse/commit/70c741bf4a91cb7efdf3488c000cc4f3832810fa) and [`0cf9d84`](https://github.com/FerasNasser1/campus-energy-pulse/commit/0cf9d848efb4429ce955d99d95d8571ecfcfb786). Repository organization follows [Abdulwahab Alnassar's Campus Energy Pulse project](https://github.com/Abdulwahab-Alnassar/campus-energy-pulse).
 
 Codex assisted with implementation, notebook assembly, documentation, and verification.
