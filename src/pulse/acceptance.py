@@ -18,6 +18,8 @@ def verify(source, work, backend):
         base, repeated, invalid, correction, stale, late = p.manifest["batches"]
         p.process(base)
         gold_before = p.rows("gold")
+        original = next(r for r in gold_before if r["building_id"] == "Test Hall" and r["local_date"] == str(START))
+        assert original["total_kwh"] == 22 and original["accepted_intervals"] == 2
         clock = midnight(START) + timedelta(hours=9)
         historical_before = p.feature_rows(stamp(clock))
         assert historical_before[0]["avg_four_intervals_kwh"] == 11
@@ -60,7 +62,7 @@ def verify(source, work, backend):
         assert p.rows("gold") == gold_after_correction
         assert p.trace("TEST-A", trace["silver_reading"]["interval_start"])["silver_reading"]["kwh"] == 16
         assert "revision_conflict" in [r["rejection_reason"] for r in p.rows("quarantine")]
-        results["correction"] = dict(before_kwh=22, after_kwh=updated["total_kwh"],
+        results["correction"] = dict(before_kwh=original["total_kwh"], after_kwh=updated["total_kwh"],
                                      current_revision=trace["silver_reading"]["revision"],
                                      unaffected_building_unchanged=True, old_value_did_not_return=True,
                                      conflict_rejected=True)
