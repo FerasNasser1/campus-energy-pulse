@@ -1,0 +1,15 @@
+building_id,weekday,open_local,close_local
+Test Hall,0,07:00,18:00
+Test Hall,1,07:00,18:00
+Test Hall,2,07:00,18:00
+Test Hall,3,07:00,18:00
+Test Hall,4,07:00,18:00
+Test Hall,5,,
+Test Hall,6,,
+Control Hall,0,07:00,18:00
+Control Hall,1,07:00,18:00
+Control Hall,2,07:00,18:00
+Control Hall,3,07:00,18:00
+Control Hall,4,07:00,18:00
+Control Hall,5,,
+Control Hall,6,,

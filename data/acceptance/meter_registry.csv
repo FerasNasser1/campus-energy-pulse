@@ -1,0 +1,3 @@
+meter_id,building_id,building_type,high_kwh_threshold
+TEST-A,Test Hall,classroom,20
+TEST-B,Control Hall,office,20

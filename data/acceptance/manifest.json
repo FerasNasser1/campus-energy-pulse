@@ -1,0 +1,36 @@
+{
+  "local_start": "2026-06-01",
+  "days": 2,
+  "batches": [
+    {
+      "batch_id": "01-base",
+      "published_at": "2026-06-01T06:00:00Z",
+      "source": "batches/01-base.jsonl"
+    },
+    {
+      "batch_id": "02-repeat",
+      "published_at": "2026-06-01T06:15:00Z",
+      "source": "batches/02-repeat.jsonl"
+    },
+    {
+      "batch_id": "03-invalid",
+      "published_at": "2026-06-01T06:30:00Z",
+      "source": "batches/03-invalid.jsonl"
+    },
+    {
+      "batch_id": "04-correct",
+      "published_at": "2026-06-02T05:00:00Z",
+      "source": "batches/04-correct.jsonl"
+    },
+    {
+      "batch_id": "05-stale-conflict",
+      "published_at": "2026-06-02T05:15:00Z",
+      "source": "batches/05-stale-conflict.jsonl"
+    },
+    {
+      "batch_id": "06-late",
+      "published_at": "2026-06-02T05:30:00Z",
+      "source": "batches/06-late.jsonl"
+    }
+  ]
+}

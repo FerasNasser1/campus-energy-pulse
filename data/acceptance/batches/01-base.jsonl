@@ -1,0 +1,3 @@
+{"event_id":"a10","meter_id":"TEST-A","interval_start":"2026-06-01T05:00:00Z","received_at":"2026-06-01T05:17:00Z","kwh":10,"revision":1}
+{"event_id":"a12","meter_id":"TEST-A","interval_start":"2026-06-01T05:15:00Z","received_at":"2026-06-01T05:32:00Z","kwh":12,"revision":1}
+{"event_id":"b20","meter_id":"TEST-B","interval_start":"2026-06-01T05:00:00Z","received_at":"2026-06-01T05:17:00Z","kwh":20,"revision":1}

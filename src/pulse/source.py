@@ -91,7 +91,8 @@ def generate(root, seed=SEED):
             for index in range(half * 48, (half + 1) * 48):
                 interval = day + index * STEP
                 for j, (meter, _, _, _) in enumerate(meters):
-                    if (day_index == 2 and j == 2) or (j == 0 and interval == late_at):
+                    if ((day_index == 2 and j == 2) or (j == 0 and interval == late_at)
+                            or (day_index == 3 and j == 0 and 36 <= index < 48)):
                         continue
                     value = round(4 + j * 2 + (8 if 28 <= index < 72 else 0) + rng.uniform(0, 4), 2)
                     if day_index == 2 and j == 1:
